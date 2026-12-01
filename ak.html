@@ -31,7 +31,7 @@
             </section>
             <section class="game-panel" aria-label="Circuit puzzle">
                 <div class="board-frame">
-                    <div class="board" id="board" role="group" aria-label="5 by 5 circuit grid">
+                    <div class="board" id="board" role="group" aria-label="7 by 7 circuit grid">
                         <span class="terminal input" id="input-terminal" aria-label="Power start">START</span>
                         <span class="terminal output" id="output-terminal" aria-label="Power end">END</span>
                     </div>
@@ -66,7 +66,7 @@
                 document.querySelector("#login-link").textContent = username;
             }
 
-            const size = 5;
+            const size = 7;
             const directions = {
                 N: [0, -1],
                 E: [1, 0],
@@ -81,15 +81,27 @@
                 T: ["N", "E", "S"],
                 plus: ["N", "E", "S", "W"],
             };
-            const solution = {
-                "0,2": ["straight", 1],
-                "1,2": ["straight", 1],
-                "2,2": ["L", 3],
-                "2,1": ["L", 1],
-                "3,1": ["L", 2],
-                "3,2": ["straight", 0],
-                "3,3": ["L", 0],
-                "4,3": ["straight", 1],
+            // Edit a value in these rows to change that tile's type.
+            const tileTypes = [
+                ["straight", "T", "L", "straight", "plus", "T", "L"],
+                ["L", "straight", "L", "L", "L", "straight", "T"],
+                ["straight", "straight", "L", "straight", "T", "L", "straight"],
+                ["L", "straight", "T", "L", "straight", "straight", "straight"],
+                ["T", "L", "straight", "plus", "T", "L", "straight"],
+                ["straight", "plus", "T", "L", "straight", "T", "L"],
+                ["T", "L", "straight", "T", "L", "straight", "plus"],
+            ];
+            const solutionRotations = {
+                "0,2": 1,
+                "1,2": 1,
+                "2,2": 3,
+                "2,1": 1,
+                "3,1": 2,
+                "3,2": 0,
+                "3,3": 0,
+                "4,3": 1,
+                "5,3": 1,
+                "6,3": 1,
             };
             const board = document.querySelector("#board");
             const status = document.querySelector("#status");
@@ -101,6 +113,7 @@
             let won = false;
             let tiles = [];
             const key = (x, y) => `${x},${y}`;
+            const outputKey = key(6, 3);
 
             function rotateConnections(type, turns) {
                 return baseConnections[type].map((direction) => {
@@ -110,44 +123,22 @@
             }
 
             function makeInitialTiles() {
-                const types = [
-                    "straight",
-                    "straight",
-                    "L",
-                    "L",
-                    "T",
-                    "T",
-                    "plus",
-                ];
                 const result = [];
                 for (let y = 0; y < size; y += 1) {
                     for (let x = 0; x < size; x += 1) {
-                        const solutionTile = solution[key(x, y)];
-                        if (solutionTile) {
-                            const scrambled =
-                                (solutionTile[1] +
-                                    1 +
-                                    ((x * 3 + y * 2) % 3)) %
-                                4;
-                            result.push({
-                                x,
-                                y,
-                                type: solutionTile[0],
-                                rotation: scrambled,
-                                solutionRotation: solutionTile[1],
-                            });
-                        } else {
-                            const type =
-                                types[(x * 5 + y * 3) % types.length];
-                            const rotation = (x + y * 2 + 1) % 4;
-                            result.push({
-                                x,
-                                y,
-                                type,
-                                rotation,
-                                solutionRotation: rotation,
-                            });
-                        }
+                        const solutionRotation = solutionRotations[key(x, y)];
+                        const rotation = solutionRotation === undefined
+                            ? (x + y * 2 + 1) % 4
+                            : (solutionRotation + 1 + ((x * 3 + y * 2) % 3)) % 4;
+                        result.push({
+                            x,
+                            y,
+                            type: tileTypes[y][x],
+                            rotation,
+                            solutionRotation: solutionRotation === undefined
+                                ? rotation
+                                : solutionRotation,
+                        });
                     }
                 }
                 // Keep at least one guaranteed tile off the solved state.
@@ -178,7 +169,6 @@
 
             function tracePower() {
                 const powered = new Set();
-                const startKey = "0,2";
                 const queue = [{ x: 0, y: 2, from: "W" }];
                 while (queue.length) {
                     const current = queue.shift();
@@ -191,15 +181,7 @@
                     if (powered.has(tileKey)) continue;
 
                     const tileConnections = connections(tile);
-                    if (current.x === 0 && current.y === 2) {
-                        if (
-                            !tileConnections.includes("E") ||
-                            !tileConnections.includes("W")
-                        )
-                            continue;
-                    } else if (!tileConnections.includes(current.from)) {
-                        continue;
-                    }
+                    if (!tileConnections.includes(current.from)) continue;
                     powered.add(tileKey);
 
                     for (const direction of tileConnections) {
@@ -234,11 +216,15 @@
                     .querySelectorAll(".tile")
                     .forEach((tile) => tile.remove());
                 const powered = tracePower();
-                const outputPowered = powered.has("4,3");
-                inputTerminal.classList.toggle(
-                    "powered",
-                    powered.has("0,2"),
+                const output = tiles.find(
+                    (tile) => key(tile.x, tile.y) === outputKey,
                 );
+                const outputPowered = Boolean(
+                    output &&
+                        powered.has(outputKey) &&
+                        connections(output).includes("E"),
+                );
+                inputTerminal.classList.add("powered");
                 outputTerminal.classList.toggle("powered", outputPowered);
 
                 for (let y = 0; y < size; y += 1) {
@@ -302,6 +288,8 @@
                                 status.textContent = `Circuit restored in ${moves} rotations!`;
                                 status.classList.add("win");
                                 board.classList.add("won");
+                                alert("Puzzle Solved!");
+                                window.location.href = "index.html";
                             } else {
                                 status.textContent =
                                     "Keep routing the current.";
@@ -315,22 +303,17 @@
             }
 
             function checkWin() {
-                const start = tiles.find(
-                    (tile) => tile.x === 0 && tile.y === 2,
+                const output = tiles.find(
+                    (tile) => key(tile.x, tile.y) === outputKey,
                 );
                 if (
-                    !start ||
-                    !connections(start).includes("E") ||
-                    !connections(start).includes("W")
+                    !output ||
+                    !connections(output).includes("W") ||
+                    !connections(output).includes("E")
                 )
                     return false;
-                const output = tiles.find(
-                    (tile) => tile.x === 4 && tile.y === 3,
-                );
-                if (!output || !connections(output).includes("W"))
-                    return false;
                 const powered = tracePower();
-                return powered.has("4,3");
+                return powered.has(outputKey);
             }
 
             document

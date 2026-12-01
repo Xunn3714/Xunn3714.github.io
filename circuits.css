@@ -119,10 +119,14 @@ body.circuits-page {
     }
 
     .board {
+        --tile-gap: 6px;
+        --tile-size: calc((100% - 24px - 36px) / 7);
+        --tile-step: calc(var(--tile-size) + var(--tile-gap));
         position: relative;
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-template-rows: repeat(7, minmax(0, 1fr));
+        gap: var(--tile-gap);
         width: min(100%, 500px);
         aspect-ratio: 1;
         padding: 12px;
@@ -196,36 +200,45 @@ body.circuits-page {
     .terminal {
         position: absolute;
         z-index: 3;
-        top: 50%;
         display: grid;
-        width: 14%;
-        aspect-ratio: 1;
+        width: var(--tile-size);
+        height: var(--tile-size);
         place-items: center;
-        border: 3px solid #78dcd9;
-        border-radius: 50%;
-        background: #101329;
-        box-shadow: 0 0 12px #43fff0a0;
+        border: 1px solid #78dcd9;
+        border-radius: 7px;
+        background: linear-gradient(145deg, #8995bd38, #66739a26);
+        box-shadow:
+            inset 1px 1px #ffffff16,
+            inset -1px -1px #080b1b42;
         color: #78dcd9;
         font:
             700 clamp(6px, 1.2vw, 9px) Arial,
             sans-serif;
         letter-spacing: 0.08em;
-        transform: translateY(-50%);
+        transform: translate(-50%, -50%);
         pointer-events: none;
     }
 
     .terminal.input {
-        left: -9%;
+        top: calc(50% - var(--tile-step));
+        left: calc(
+            50% - var(--tile-step) - var(--tile-step) - var(--tile-step) -
+                var(--tile-step)
+        );
     }
 
     .terminal.output {
-        right: -9%;
+        top: 50%;
+        left: calc(
+            50% + var(--tile-step) + var(--tile-step) + var(--tile-step) +
+                var(--tile-step)
+        );
     }
 
     .terminal::after {
         position: absolute;
         top: 50%;
-        width: 16px;
+        width: var(--tile-gap);
         height: 4px;
         background: #78dcd9;
         content: "";
@@ -359,12 +372,22 @@ body.circuits-page {
             border-radius: 13px;
         }
 
+        .board-frame {
+            padding-inline: 8%;
+        }
+
         .board {
-            gap: 3px;
+            --tile-gap: 3px;
+            --tile-size: calc((100% - 16px - 18px) / 7);
+            --tile-step: calc(var(--tile-size) + var(--tile-gap));
             padding: 8px;
         }
 
         .tile {
+            border-radius: 5px;
+        }
+
+        .terminal {
             border-radius: 5px;
         }
 

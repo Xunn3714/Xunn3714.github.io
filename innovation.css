@@ -104,6 +104,45 @@ h1 {
     font-size: 14px;
     line-height: 1.45;
 }
+.answer-form {
+    max-width: 520px;
+    padding: 18px;
+    border: 1px solid #dce6db;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 8px 26px #183c320a;
+}
+.answer-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+.answer-controls {
+    display: flex;
+    gap: 10px;
+}
+.answer-controls input {
+    min-width: 0;
+    flex: 1;
+    min-height: 42px;
+    padding: 8px 11px;
+    border: 1px solid #a7b8aa;
+    border-radius: 9px;
+    color: #183c32;
+}
+.answer-controls input:focus-visible {
+    outline: 2px solid #bd722f;
+    outline-offset: 1px;
+}
+.answer-controls button {
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
 .puzzle-layout {
     display: grid;
     gap: 16px;
