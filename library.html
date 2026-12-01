@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183c32">
+    <meta name="description" content="Solve the Gordon Library puzzle in Lost Mysteries of WPI.">
+    <title>Gordon Library Shelves — Lost Mysteries of WPI</title>
+    <link rel="stylesheet" href="innovation.css">
+</head>
+
+<body>
+    <div class="page">
+        <header class="topbar">
+            <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✦</span>Lost Mysteries
+                <small>of WPI</small></a>
+            <nav class="top-actions" aria-label="Puzzle navigation">
+                <a id="login-link" href="login.html?next=library.html">Login</a>
+                <a href="index.html">← Main page</a>
+            </nav>
+        </header>
+
+        <main id="puzzle">
+            <div class="intro">
+                <p class="eyebrow">Gordon Library · Puzzle</p>
+                <h1>The Hidden Message</h1>
+                <p>Search the Archives to know who was who at the time of WPI's founding! 
+                    When you think you've found the right entry, enter its sticker info below.
+                </p>
+            </div>
+
+            <form class="answer-form" id="answer-form">
+                <label for="puzzle-answer">Sticker information</label>
+                <div class="answer-controls">
+                    <input id="puzzle-answer" name="answer" type="text" autocomplete="off"
+                        placeholder="Enter the sticker information" required>
+                    <button class="primary-button" type="submit">Submit</button>
+                </div>
+                <p class="status" id="answer-status" aria-live="polite"></p>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        (() => {
+            const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
+            const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RFCOzAUH3LHKFFotX_1MIA_-uZ_pZpx';
+            const username = sessionStorage.getItem('player_username');
+            if (sessionStorage.getItem('player_session') && username) {
+                document.querySelector('#login-link').textContent = username;
+            }
+
+            const form = document.querySelector('#answer-form');
+            const answerInput = document.querySelector('#puzzle-answer');
+            const status = document.querySelector('#answer-status');
+
+            async function markLibraryComplete(answer) {
+                const token = sessionStorage.getItem('player_session');
+                if (!token) return;
+
+                const response = await fetch(`${SUPABASE_URL}/functions/v1/complete-puzzle`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_PUBLISHABLE_KEY,
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        puzzle_id: 'library',
+                        answers: [answer]
+                    })
+                });
+
+                if (response.status === 401) {
+                    sessionStorage.removeItem('player_session');
+                    sessionStorage.removeItem('player_username');
+                    document.querySelector('#login-link').textContent = 'Login';
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Progress save failed: ${response.status}`);
+                }
+            }
+
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                const answer = answerInput.value.trim();
+
+                if (!answer.includes('E176W64')) {
+                    status.textContent = 'That sticker information is not correct. Keep searching.';
+                    answerInput.select();
+                    return;
+                }
+
+                status.textContent = 'Puzzle solved! Saving your progress...';
+                try {
+                    await markLibraryComplete(answer);
+                } catch (error) {
+                    console.error('Unable to save library puzzle progress:', error);
+                }
+
+                alert('Puzzle solved');
+                window.location.href = 'index.html';
+            });
+        })();
+    </script>
+</body>
