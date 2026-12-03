@@ -81,18 +81,18 @@
                 T: ["N", "E", "S"],
                 plus: ["N", "E", "S", "W"],
             };
-            // Edit a value in these rows to change that tile's type.
+            // Edit a value in these rows to change that tile's type. ("straight", "L", "T", "plus")
             const tileTypes = [
-                ["straight", "T", "L", "straight", "plus", "T", "L"],
-                ["L", "straight", "L", "L", "L", "straight", "T"],
-                ["straight", "straight", "L", "straight", "T", "L", "straight"],
-                ["L", "straight", "T", "L", "straight", "straight", "straight"],
-                ["T", "L", "straight", "plus", "T", "L", "straight"],
-                ["straight", "plus", "T", "L", "straight", "T", "L"],
-                ["T", "L", "straight", "T", "L", "straight", "plus"],
+                ["L", "straight", "L", "straight", "T", "L", "L"],
+                ["L", "T", "L", "L", "straight", "L", "straight"],
+                ["straight", "L", "plus", "T", "straight", "L", "T"],
+                ["L", "L", "L", "straight", "L", "L", "L"],
+                ["straight", "L", "straight", "L", "plus", "L", "straight"],
+                ["straight", "L", "straight", "straight", "L", "L", "plus"],
+                ["L", "straight", "L", "straight", "L", "straight", "L"],
             ];
             const solutionRotations = {
-                "0,2": 1,
+                "0,3": 1,
                 "1,2": 1,
                 "2,2": 3,
                 "2,1": 1,
@@ -169,7 +169,7 @@
 
             function tracePower() {
                 const powered = new Set();
-                const queue = [{ x: 0, y: 2, from: "W" }];
+                const queue = [{ x: 0, y: 3, from: "W" }];
                 while (queue.length) {
                     const current = queue.shift();
                     const tile = tiles.find(
@@ -288,8 +288,13 @@
                                 status.textContent = `Circuit restored in ${moves} rotations!`;
                                 status.classList.add("win");
                                 board.classList.add("won");
-                                alert("Puzzle Solved!");
-                                window.location.href = "index.html";
+                                render();
+                                window.setTimeout(() => {
+                                    if (!won) return;
+                                    alert("Puzzle Solved!");
+                                    window.location.href = "index.html";
+                                }, 1000);
+                                return;
                             } else {
                                 status.textContent =
                                     "Keep routing the current.";

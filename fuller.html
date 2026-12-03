@@ -89,7 +89,7 @@
                 document.querySelector("#login-link").textContent = username;
             }
 
-            const width = 14;
+            const width = 11;
             const height = 11;
             const floor = new Set();
             const addRoom = (x1, y1, x2, y2) => {
@@ -99,53 +99,22 @@
                 }
             };
 
-            addRoom(1, 0, 12, 1);
-            addRoom(0, 2, 13, 4);
-            addRoom(1, 5, 12, 8);
-            addRoom(1, 10, 12, 10);
-            addRoom(5, 9, 12, 9);
+            addRoom(0, 0, 10, 10);
 
             const initial = {
-                player: { x: 10, y: 8 },
-                goal: { x: 1, y: 10 },
-                crateGroups: [
-                    ["4,1", "4,2"],
-                    ["2,3", "3,3", "4,3", "5,3"],
-                    ["4,4", "4,5"],
-                    ["8,3", "9,3", "10,3", "11,3"],
-                    ["9,1", "9,2"],
-                    ["9,4", "9,5"],
-                ],
-                pits: [
-                    "5,9",
-                    "6,9",
-                    "7,9",
-                    "8,9",
-                    "9,9",
-                    "10,9",
-                    "11,9",
-                    "12,9",
-                    "2,10",
-                    "3,10",
-                    "4,10",
-                    "5,10",
-                    "6,10",
-                    "7,10",
-                    "8,10",
-                    "9,10",
-                    "10,10",
-                    "11,10",
-                    "12,10",
-                ],
+                player: { x: 10, y: 10 },
+                goal: { x: 0, y: 0 },
+                crateGroups: [["1,9"], ["3,9"], ["5,9"], ["7,9"], ["9,1"], ["9,3"], ["9,5"], ["9,7"], ["9,9"], ["5,5"]],
+                pits: ["0,1","1,0", 
+                "0,4", "1,4", "2,4", "3,4", "4,4", "4,0", "4,1", "4,2", "4,3",
+                "0,7", "1,7", "2,7", "3,7", "4,7", "5,7", "6,7", "7,7", "7,0", "7,1", "7,2", "7,3", "7,4", "7,5", "7,6",
+                "0,2", "0,3", "0,5", "0,6", "0,8", "2,0", "3,0", "5,0", "6,0", "8,0"],
                 filledPits: [],
-                gates: [
-                    { x: 1, y: 1, shape: "L", orientation: 45 },
-                    { x: 12, y: 1, shape: "L", orientation: 90 },
-                    { x: 6, y: 4, shape: "dash", orientation: 0 },
-                    { x: 1, y: 5, shape: "L", orientation: 45 },
-                    { x: 12, y: 5, shape: "L", orientation: 90 },
-                    { x: 4, y: 7, shape: "L", orientation: 0 },
-                    { x: 9, y: 7, shape: "L", orientation: 135 },
+                gates: [{ x: 5, y: 3, shape: "dash", orientation: 0 },
+                        { x: 3, y: 5, shape: "dash", orientation: 45 },
+                        { x: 6, y: 1, shape: "dash", orientation: 45 },
+                        { x: 1, y: 6, shape: "dash", orientation: 0 },
+                        { x: 1, y: 1, shape: "L", orientation: 45 },
                 ],
                 moves: 0,
                 won: false,
@@ -441,7 +410,6 @@
                         occupied.find((cell) => {
                             const [gx, gy] = point(cell);
                             if (!inside(gx, gy)) return "wall";
-                            if (state.pits.includes(cell)) return "pit";
                             if (cratePositions(state).includes(cell))
                                 return "block";
                             if (otherGateCells.includes(cell))

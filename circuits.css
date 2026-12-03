@@ -220,7 +220,7 @@ body.circuits-page {
     }
 
     .terminal.input {
-        top: calc(50% - var(--tile-step));
+        top: 50%;
         left: calc(
             50% - var(--tile-step) - var(--tile-step) - var(--tile-step) -
                 var(--tile-step)
