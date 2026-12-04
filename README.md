@@ -12,7 +12,7 @@ This repository is named `Xunn3714.github.io`. In the repository's **Settings â†
 
 ## Team integration
 
-The current location list comes from the project one-pager and can be edited in the JavaScript section of `index.html` once final stops are decided. Each hint currently identifies the building because exact QR placements have not been provided. Puzzle pages and QR-code routes can link back to the `#locations` section.
+The current location list comes from the project one-pager and can be edited in the JavaScript section of `index.html` once final stops are decided. Add an optional `hint` string to any location entry to customize its QR-code hint, for example `{id: 'innovation', name: 'Innovation Studio', hint: 'Your custom QR-code hint goes here.'}`. Entries without a `hint` keep the default building-based message. Puzzle pages and QR-code routes can link back to the `#locations` section.
 
 The `circuits.html`, `puzzleboy.html`, and `innovation.html` pages have direct login and home links. Logging in from a puzzle page returns the player to that puzzle. The homepage does not link to puzzle pages, so their URLs can be distributed through QR codes. The Innovation Studio crossword saves an unfinished grid only in the current browser's local storage.
 

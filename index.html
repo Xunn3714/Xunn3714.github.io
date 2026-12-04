@@ -63,11 +63,11 @@
 		const logoutBtn = document.querySelector('#logout-btn');
 
 		const locations = [
-			{id: 'innovation', name: 'Innovation Studio'},
-			{id: 'fuller', name: 'Fuller Lab'},
-			{id: 'unity', name: 'Unity Hall'},
-			{id: 'library', name: 'Gordon Library'},
-			{id: 'ak', name: 'Atwater Kent'}
+			{id: 'innovation', name: 'Innovation Studio', hint: "Near Exit towards CC"},
+			{id: 'fuller', name: 'Fuller Lab', hint: "Near the IMGD Hallway"},
+			{id: 'unity', name: 'Unity Hall', hint: "Near the 4th Floor Elevators"},
+			{id: 'library', name: 'Gordon Library', hint: "Whiteboard near Entrance"},
+			{id: 'ak', name: 'Atwater Kent', hint: "Near room 116"}
 		];
 		const list = document.querySelector('#location-list');
 		const progressMessage = document.querySelector('#progress-message');
@@ -156,17 +156,28 @@
 			const row = document.createElement('article');
 			row.className = 'location';
 			row.dataset.locationId = location.id;
-			row.innerHTML = `
-				<span class="location-index">0${index + 1}</span>
-				<div class="location-content">
-					<h3>${location.name}</h3>
-					<details class="qr-hint">
-						<summary>QR code location hint</summary>
-						<p>Check inside ${location.name} for the posted QR code.</p>
-					</details>
-				</div>
-				<span class="location-status">Not found</span>
-			`;
+			const locationIndex = document.createElement('span');
+			locationIndex.className = 'location-index';
+			locationIndex.textContent = `0${index + 1}`;
+
+			const content = document.createElement('div');
+			content.className = 'location-content';
+			const name = document.createElement('h3');
+			name.textContent = location.name;
+			const hint = document.createElement('details');
+			hint.className = 'qr-hint';
+			const hintSummary = document.createElement('summary');
+			hintSummary.textContent = 'QR code location hint';
+			const hintText = document.createElement('p');
+			hintText.textContent = location.hint
+				?? `Check inside ${location.name} for the posted QR code.`;
+			hint.append(hintSummary, hintText);
+			content.append(name, hint);
+
+			const status = document.createElement('span');
+			status.className = 'location-status';
+			status.textContent = 'Not found';
+			row.append(locationIndex, content, status);
 			list.append(row);
 		});
 		loadAccountProgress();
