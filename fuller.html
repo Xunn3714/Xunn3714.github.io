@@ -81,6 +81,29 @@
             </p>
         </main>
     </div>
+    <dialog class="tutorial" id="tutorial" aria-labelledby="tutorial-title">
+        <p class="eyebrow">Before you begin</p>
+        <h2 id="tutorial-title">How to play</h2>
+        <ol class="tutorial-rules">
+            <li>
+                <strong>Pits</strong>
+                <span>You cannot cross a pit.</span>
+            </li>
+            <li>
+                <strong>Blocks</strong>
+                <span>Orange blocks can be pushed, and will fill in pits if they are pushed into one.</span>
+            </li>
+            <li>
+                <strong>Gates</strong>
+                <span>Gates can be rotated by moving into them from the side. The gate will not rotate if you move into the pivot point (which has a different icon), or if rotating the gate would place you into a pit.</span>
+            </li>
+             <li>
+                <strong>Goal</strong>
+                <span>The goal is to reach the blue crystal on the other side of the stage.</span>
+            </li>
+        </ol>
+        <button class="action tutorial-dismiss" type="button" id="tutorial-dismiss">Got it</button>
+    </dialog>
     <script>
         (() => {
             const token = sessionStorage.getItem("player_session");
@@ -124,6 +147,7 @@
             const board = document.querySelector("#board");
             const status = document.querySelector("#status");
             const moveCount = document.querySelector("#moves");
+            const tutorial = document.querySelector("#tutorial");
             const key = (x, y) => `${x},${y}`;
             const point = (value) => value.split(",").map(Number);
             const inside = (x, y) => floor.has(key(x, y));
@@ -511,6 +535,7 @@
                 D: [1, 0],
             };
             document.addEventListener("keydown", (event) => {
+                if (tutorial.open) return;
                 const direction = directions[event.key];
                 if (direction) {
                     event.preventDefault();
@@ -538,7 +563,11 @@
                     move(...button.dataset.move.split(",").map(Number)),
                 );
             });
+            document
+                .querySelector("#tutorial-dismiss")
+                .addEventListener("click", () => tutorial.close());
             render();
+            tutorial.showModal();
         })();
     </script>
 </body>

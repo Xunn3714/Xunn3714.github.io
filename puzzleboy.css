@@ -112,6 +112,64 @@ body.puzzleboy-page {
             inset 0 1px #ffffff12;
     }
 
+    .tutorial {
+        width: min(100% - 32px, 480px);
+        max-height: min(90vh, 620px);
+        margin: auto;
+        padding: 28px;
+        border: 1px solid #657092;
+        border-radius: 18px;
+        background: linear-gradient(145deg, #242945, #171b35);
+        box-shadow: 0 24px 70px #080a1fcc;
+        color: var(--ink);
+    }
+
+    .tutorial::backdrop {
+        background: #080a18cc;
+        backdrop-filter: blur(4px);
+    }
+
+    .tutorial h2 {
+        margin: 0;
+        font-size: clamp(24px, 5vw, 32px);
+        font-weight: 600;
+        letter-spacing: -0.035em;
+    }
+
+    .tutorial-rules {
+        display: grid;
+        gap: 16px;
+        margin: 22px 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .tutorial-rules li {
+        display: grid;
+        gap: 4px;
+        padding-left: 14px;
+        border-left: 2px solid #6be4db;
+    }
+
+    .tutorial-rules strong {
+        color: #78dcd9;
+    }
+
+    .tutorial-rules span {
+        color: #c4c9df;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .tutorial-dismiss {
+        display: block;
+        min-height: 40px;
+        margin-left: auto;
+        border-color: #78dcd9;
+        background: #25414c;
+        color: var(--ink);
+    }
+
     .board-frame {
         display: flex;
         justify-content: center;
@@ -508,6 +566,10 @@ body.puzzleboy-page {
         .game-panel {
             padding: 12px 8px 12px;
             border-radius: 13px;
+        }
+
+        .tutorial {
+            padding: 22px;
         }
 
         .board {
