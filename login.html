@@ -77,10 +77,17 @@
         const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RFCOzAUH3LHKFFotX_1MIA_-uZ_pZpx';
         const requestedReturnPage = new URLSearchParams(window.location.search).get('next');
-        const returnPage = ['circuits.html', 'puzzleboy.html', 'innovation.html', 'library.html'].includes(requestedReturnPage)
+        const returnPage = [
+            'crossword.html',
+            'puzzleboy.html',
+            'circuits.html',
+            'fuller.html',
+            'ak.html',
+            'library.html'
+        ].includes(requestedReturnPage)
             ? requestedReturnPage
             : 'index.html';
-        
+
         const usernameInput = document.querySelector('#username');
         const pinInput = document.querySelector('#pin');
         const togglePinBtn = document.querySelector('#toggle-pin');
@@ -145,7 +152,7 @@
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_PUBLISHABLE_KEY
                     },
-                    body: JSON.stringify({ username, pin })
+                    body: JSON.stringify({username, pin})
                 });
 
                 const data = await response.json();
@@ -186,7 +193,7 @@
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_PUBLISHABLE_KEY
                     },
-                    body: JSON.stringify({ username, pin })
+                    body: JSON.stringify({username, pin})
                 });
 
                 const data = await response.json();
