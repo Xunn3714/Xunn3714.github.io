@@ -5,7 +5,6 @@
 
     const validIds = ["innovation", "fuller", "unity", "library", "ak"];
 
-
     function getStorageKey(username) {
         return username
             ? `${STORAGE_KEY}:user:${encodeURIComponent(username)}`
