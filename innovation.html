@@ -72,8 +72,6 @@
     <script src="progress.js"></script>
     <script>
         (() => {
-            const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
-            const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RFCOzAUH3LHKFFotX_1MIA_-uZ_pZpx';
             const username = sessionStorage.getItem('player_username');
             if (sessionStorage.getItem('player_session') && username) {
                 document.querySelector('#login-link').textContent = username;
