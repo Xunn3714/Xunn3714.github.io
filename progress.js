@@ -86,7 +86,15 @@
                     }
                 );
 
-                if (response.status === 401) break;
+                if (response.status === 401) {
+                    if (sessionStorage.getItem("player_session") === token) {
+                        sessionStorage.removeItem("player_session");
+                        sessionStorage.removeItem("player_username");
+                    }
+
+                    break;
+                }
+
                 if (!response.ok) continue;
 
                 const pending = getPending(userKey);
@@ -165,6 +173,26 @@
                 "Saving your progress...";
 
             const saved = await sync();
+
+            if (
+                !saved.includes(puzzleId) &&
+                !sessionStorage.getItem("player_session")
+            ) {
+                status.textContent =
+                    "Congratulations!\n" +
+                    "You completed the puzzle!\n\n" +
+                    "Your login session has expired.\n" +
+                    "Please log in again to save your progress.";
+
+                redirecting = true;
+
+                window.setTimeout(() => {
+                    window.location.href =
+                        `login.html?next=${puzzleId}.html`;
+                }, 3000);
+
+                return;
+            }
 
             if (!saved.includes(puzzleId)) {
                 status.textContent =
