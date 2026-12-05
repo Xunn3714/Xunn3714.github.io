@@ -72,18 +72,18 @@
         </main>
     </div>
 
+    <script src="progress.js"></script>
     <script>
         // Supabase API configuration
         const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RFCOzAUH3LHKFFotX_1MIA_-uZ_pZpx';
         const requestedReturnPage = new URLSearchParams(window.location.search).get('next');
         const returnPage = [
-            'crossword.html',
-            'puzzleboy.html',
-            'circuits.html',
+            'innovation.html',
             'fuller.html',
-            'ak.html',
-            'library.html'
+            'unity.html',
+            'library.html',
+            'ak.html'
         ].includes(requestedReturnPage)
             ? requestedReturnPage
             : 'index.html';
@@ -166,7 +166,25 @@
                 sessionStorage.setItem('player_session', data.session.token);
                 sessionStorage.setItem('player_username', data.player.username);
 
-                window.location.href = returnPage;
+                const syncedPuzzles = await PendingPuzzleProgress.sync();
+                const pagePuzzleIds = {
+                    "innovation.html": "innovation",
+                    "fuller.html": "fuller",
+                    "unity.html": "unity",
+                    "library.html": "library",
+                    "ak.html": "ak"
+                };
+
+                const returningPuzzleId = pagePuzzleIds[returnPage];
+
+                if (
+                    returningPuzzleId &&
+                    syncedPuzzles.includes(returningPuzzleId)
+                ) {
+                    window.location.href = "index.html";
+                } else {
+                    window.location.href = returnPage;
+                }
 
             } catch (error) {
                 console.error('Login request failed:', error);

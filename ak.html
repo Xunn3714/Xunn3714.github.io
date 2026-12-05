@@ -3,7 +3,7 @@
     Location: Atwater Kent Laboratories
     Progress ID: ak
 -->
-    
+
 <!doctype html>
 <html lang="en">
 
@@ -13,7 +13,7 @@
     <meta name="theme-color" content="#101329" />
     <meta name="description" content="Rotate circuit tiles to connect power from input to output." />
     <title>Circuits — Lost Mysteries of WPI</title>
-    <link rel="stylesheet" href="circuits.css" />
+    <link rel="stylesheet" href="ak.css">
 </head>
 
 <body class="circuits-page">
@@ -64,6 +64,8 @@
             </p>
         </main>
     </div>
+
+    <script src="progress.js"></script>
     <script>
         (() => {
             const token = sessionStorage.getItem("player_session");
@@ -227,8 +229,8 @@
                 );
                 const outputPowered = Boolean(
                     output &&
-                        powered.has(outputKey) &&
-                        connections(output).includes("E"),
+                    powered.has(outputKey) &&
+                    connections(output).includes("E"),
                 );
                 inputTerminal.classList.add("powered");
                 outputTerminal.classList.toggle("powered", outputPowered);
@@ -290,18 +292,23 @@
                             moves += 1;
                             moveCount.textContent = String(moves);
                             won = checkWin();
+
                             if (won) {
-                                status.textContent = `Circuit restored in ${moves} rotations!`;
                                 status.classList.add("win");
                                 board.classList.add("won");
+
                                 render();
-                                window.setTimeout(() => {
-                                    if (!won) return;
-                                    alert("Puzzle Solved!");
-                                    window.location.href = "index.html";
-                                }, 1000);
+
+                                PendingPuzzleProgress.complete(
+                                    "ak",
+                                    { rotations: tiles.map(tile => tile.rotation) },
+                                    status,
+                                    "win"
+                                );
+
                                 return;
-                            } else {
+                            }
+                            else {
                                 status.textContent =
                                     "Keep routing the current.";
                                 status.classList.remove("win");

@@ -56,6 +56,7 @@
 		<footer>Lost Mysteries of WPI <span>·</span> A campus puzzle trail</footer>
 	</div>
 
+	<script src="progress.js"></script>
 	<script>
 		const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
 		const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RFCOzAUH3LHKFFotX_1MIA_-uZ_pZpx';
@@ -116,6 +117,7 @@
 			progressMessage.textContent = 'Loading your progress...';
 
 			try {
+				await PendingPuzzleProgress.sync();
 				const response = await fetch(`${SUPABASE_URL}/functions/v1/get-player-progress`, {
 					method: 'POST',
 					headers: {
