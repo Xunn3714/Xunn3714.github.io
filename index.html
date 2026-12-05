@@ -64,11 +64,11 @@
 		const logoutBtn = document.querySelector('#logout-btn');
 
 		const locations = [
-			{id: 'innovation', name: 'Innovation Studio', hint: "Near Exit towards CC"},
-			{id: 'fuller', name: 'Fuller Lab', hint: "Near the IMGD Hallway"},
-			{id: 'unity', name: 'Unity Hall', hint: "Near the 4th Floor Elevators"},
-			{id: 'library', name: 'Gordon Library', hint: "Whiteboard near Entrance"},
-			{id: 'ak', name: 'Atwater Kent', hint: "Near room 116"}
+			{ id: 'innovation', name: 'Innovation Studio', hint: "Near Exit towards CC" },
+			{ id: 'fuller', name: 'Fuller Lab', hint: "Near the IMGD Hallway" },
+			{ id: 'unity', name: 'Unity Hall', hint: "Near the 4th Floor Elevators" },
+			{ id: 'library', name: 'Gordon Library', hint: "Whiteboard near Entrance" },
+			{ id: 'ak', name: 'Atwater Kent', hint: "Near room 116" }
 		];
 		const list = document.querySelector('#location-list');
 		const progressMessage = document.querySelector('#progress-message');
@@ -135,7 +135,14 @@
 						progressMessage.textContent = 'Account progress is not available yet.';
 					} else {
 						renderProgress(completedIds);
-						progressMessage.textContent = '';
+						const pendingIds = PendingPuzzleProgress.getPendingIds();
+						if (pendingIds.length > 0) {
+							progressMessage.textContent =
+								"Some completed puzzles are waiting to be saved. " +
+								"Please check your connection and refresh the page.";
+						} else {
+							progressMessage.textContent = "";
+						}
 					}
 				} else {
 					progressMessage.textContent = 'Unable to load your saved progress.';

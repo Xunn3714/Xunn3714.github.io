@@ -227,6 +227,27 @@
         }
     }
 
-    window.PendingPuzzleProgress = { queue, sync, complete };
+    function getPendingIds() {
+        const token = sessionStorage.getItem("player_session");
+        const username = sessionStorage.getItem("player_username");
+
+        const guestPending = getPending(getStorageKey(null));
+
+        const userPending = token && username
+            ? getPending(getStorageKey(username))
+            : {};
+
+        return validIds.filter(puzzleId =>
+            Object.hasOwn(guestPending, puzzleId) ||
+            Object.hasOwn(userPending, puzzleId)
+        );
+    }
+
+    window.PendingPuzzleProgress = {
+        queue,
+        sync,
+        complete,
+        getPendingIds
+    };
 
 })();

@@ -152,7 +152,7 @@
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_PUBLISHABLE_KEY
                     },
-                    body: JSON.stringify({username, pin})
+                    body: JSON.stringify({ username, pin })
                 });
 
                 const data = await response.json();
@@ -166,7 +166,9 @@
                 sessionStorage.setItem('player_session', data.session.token);
                 sessionStorage.setItem('player_username', data.player.username);
 
+                const pendingPuzzles = PendingPuzzleProgress.getPendingIds();
                 const syncedPuzzles = await PendingPuzzleProgress.sync();
+
                 const pagePuzzleIds = {
                     "innovation.html": "innovation",
                     "fuller.html": "fuller",
@@ -177,9 +179,16 @@
 
                 const returningPuzzleId = pagePuzzleIds[returnPage];
 
-                if (
-                    returningPuzzleId &&
-                    syncedPuzzles.includes(returningPuzzleId)
+                if (!sessionStorage.getItem("player_session")) {
+                    loginMessage.textContent =
+                        "Session expired. Please log in again.";
+                    return;
+                }
+
+                if (returningPuzzleId &&
+                    (syncedPuzzles.includes(returningPuzzleId) ||
+                        pendingPuzzles.includes(returningPuzzleId)
+                    )
                 ) {
                     window.location.href = "index.html";
                 } else {
@@ -211,7 +220,7 @@
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_PUBLISHABLE_KEY
                     },
-                    body: JSON.stringify({username, pin})
+                    body: JSON.stringify({ username, pin })
                 });
 
                 const data = await response.json();
