@@ -3,7 +3,7 @@
     Location: Fuller Laboratories
     Progress ID: fuller
 -->
-    
+
 <!doctype html>
 <html lang="en">
 
@@ -14,7 +14,7 @@
     <meta name="description"
         content="A small tile-based puzzle game. Push blocks, turn the swivel gate, and find the crystal." />
     <title>Puzzleboy — The Sunken Atrium</title>
-    <link rel="stylesheet" href="puzzleboy.css" />
+    <link rel="stylesheet" href="fuller.css">
 </head>
 
 <body class="puzzleboy-page">
@@ -101,15 +101,19 @@
             </li>
             <li>
                 <strong>Gates</strong>
-                <span>Gates can be rotated by moving into them from the side. The gate will not rotate if you move into the pivot point (which has a different icon), or if rotating the gate would place you into a pit.</span>
+                <span>Gates can be rotated by moving into them from the side. The gate will not rotate if you move into
+                    the pivot point (which has a different icon), or if rotating the gate would place you into a
+                    pit.</span>
             </li>
-             <li>
+            <li>
                 <strong>Goal</strong>
                 <span>The goal is to reach the blue crystal on the other side of the stage.</span>
             </li>
         </ol>
         <button class="action tutorial-dismiss" type="button" id="tutorial-dismiss">Got it</button>
     </dialog>
+
+    <script src="progress.js"></script>
     <script>
         (() => {
             const token = sessionStorage.getItem("player_session");
@@ -134,22 +138,23 @@
                 player: { x: 10, y: 10 },
                 goal: { x: 0, y: 0 },
                 crateGroups: [["1,9"], ["3,9"], ["5,9"], ["7,9"], ["9,1"], ["9,3"], ["9,5"], ["9,7"], ["9,9"], ["5,5"]],
-                pits: ["0,1","1,0", 
-                "0,4", "1,4", "2,4", "3,4", "4,4", "4,0", "4,1", "4,2", "4,3",
-                "0,7", "1,7", "2,7", "3,7", "4,7", "5,7", "6,7", "7,7", "7,0", "7,1", "7,2", "7,3", "7,4", "7,5", "7,6",
-                "0,2", "0,3", "0,5", "0,6", "0,8", "2,0", "3,0", "5,0", "6,0", "8,0"],
+                pits: ["0,1", "1,0",
+                    "0,4", "1,4", "2,4", "3,4", "4,4", "4,0", "4,1", "4,2", "4,3",
+                    "0,7", "1,7", "2,7", "3,7", "4,7", "5,7", "6,7", "7,7", "7,0", "7,1", "7,2", "7,3", "7,4", "7,5", "7,6",
+                    "0,2", "0,3", "0,5", "0,6", "0,8", "2,0", "3,0", "5,0", "6,0", "8,0"],
                 filledPits: [],
                 gates: [{ x: 5, y: 3, shape: "dash", orientation: 0 },
-                        { x: 3, y: 5, shape: "dash", orientation: 45 },
-                        { x: 6, y: 1, shape: "dash", orientation: 45 },
-                        { x: 1, y: 6, shape: "dash", orientation: 0 },
-                        { x: 1, y: 1, shape: "L", orientation: 45 },
+                { x: 3, y: 5, shape: "dash", orientation: 45 },
+                { x: 6, y: 1, shape: "dash", orientation: 45 },
+                { x: 1, y: 6, shape: "dash", orientation: 0 },
+                { x: 1, y: 1, shape: "L", orientation: 45 },
                 ],
                 moves: 0,
                 won: false,
             };
             let state = copyState(initial);
             const history = [];
+            const actionLog = [];
             const board = document.querySelector("#board");
             const status = document.querySelector("#status");
             const moveCount = document.querySelector("#moves");
@@ -322,6 +327,8 @@
 
             function move(dx, dy) {
                 if (state.won) return;
+                actionLog.push([dx, dy]);
+
                 const { x, y } = state.player;
                 const nx = x + dx;
                 const ny = y + dy;
@@ -496,22 +503,40 @@
                 finishMove();
             }
 
+
             function finishMove() {
                 state.moves += 1;
-                if (
+
+                const reachedGoal =
                     state.player.x === state.goal.x &&
-                    state.player.y === state.goal.y
-                ) {
-                    state.won = true;
-                } else if (status.classList.contains("win")) {
-                    status.classList.remove("win");
+                    state.player.y === state.goal.y;
+
+                if (!reachedGoal) {
+                    if (status.classList.contains("win")) {
+                        status.classList.remove("win");
+                    }
+
+                    render();
+                    return;
                 }
+
+                state.won = true;
                 render();
+
+                PendingPuzzleProgress.complete(
+                    "fuller",
+                    { actions: [...actionLog] },
+                    status,
+                    "win"
+                );
             }
 
             function undo() {
                 if (history.length === 0) return;
+
                 state = history.pop();
+                actionLog.push("undo");
+
                 status.textContent = "Last move undone.";
                 status.classList.remove("win");
                 render();
@@ -520,6 +545,8 @@
             function restart() {
                 state = copyState(initial);
                 history.length = 0;
+                actionLog.length = 0;
+
                 status.textContent =
                     "Find the glowing crystal at the end of the lower passage.";
                 status.classList.remove("win");
