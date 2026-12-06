@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#183c32">
+    <meta name="description" content="Solve the Unity Hall picture puzzle in Lost Mysteries of WPI.">
+    <title>Unity Hall Picture Puzzle — Lost Mysteries of WPI</title>
+    <link rel="stylesheet" href="unity.css">
+    <link rel="stylesheet" href="puzzle-dialog.css">
+</head>
+
+<body>
+    <div class="app-shell">
+        <header class="site-header">
+            <a class="brand" href="index.html" aria-label="Lost Mysteries of WPI main page">
+                <span class="brand-mark" aria-hidden="true">✦</span>
+                <span>Lost Mysteries <small>of WPI</small></span>
+            </a>
+            <nav aria-label="Puzzle navigation">
+                <a href="login.html?next=unity.html" id="login-link">Login</a>
+                <a href="index.html">Main page</a>
+            </nav>
+        </header>
+
+        <main id="puzzle">
+            <p class="eyebrow">Unity Hall · Puzzle 03</p>
+            <h1>Put Gompei back together</h1>
+            <p class="intro-copy">Tap each square to rotate it 90° clockwise. Complete the picture to reveal your hidden digit.</p>
+
+            <section class="puzzle-card" aria-labelledby="board-title">
+                <div class="puzzle-card-heading">
+                    <h2 id="board-title">The picture</h2>
+                    <span>3 × 3 rotation puzzle</span>
+                </div>
+                <div class="grid" id="grid" role="group" aria-label="Nine picture tiles"></div>
+                <div class="puzzle-meta">
+                    <p id="tile-status" role="status" aria-live="polite">0 of 9 tiles aligned</p>
+                    <button class="shuffle-button" id="shuffle-button" type="button">Shuffle again</button>
+                </div>
+            </section>
+
+            <p class="hint">Each visit starts with a new set of tile rotations.</p>
+        </main>
+    </div>
+
+    <script src="progress.js"></script>
+    <script>
+        (() => {
+            const username = sessionStorage.getItem('player_username');
+            if (sessionStorage.getItem('player_session') && username) {
+                document.querySelector('#login-link').textContent = username;
+            }
+
+            const grid = document.querySelector('#grid');
+            const status = document.querySelector('#tile-status');
+            const turns = Array(9).fill(0);
+            const tiles = [];
+            let won = false;
+
+            function updateTile(index) {
+                const tile = tiles[index];
+                const angle = turns[index] * 90;
+                tile.style.setProperty('--rotation', `${angle}deg`);
+                tile.setAttribute('aria-label', `Row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}, rotated ${angle % 360} degrees. Tap to rotate clockwise.`);
+            }
+
+            function updateStatus() {
+                const aligned = turns.filter(turn => turn % 4 === 0).length;
+                status.textContent = `${aligned} of 9 tiles aligned`;
+                if (aligned === 9 && !won) {
+                    won = true;
+                    PendingPuzzleProgress.complete('unity', { rotations: turns.map(turn => turn % 4) }, status);
+                }
+            }
+
+            for (let index = 0; index < 9; index++) {
+                const row = Math.floor(index / 3);
+                const col = index % 3;
+                const tile = document.createElement('button');
+                tile.className = 'tile';
+                tile.type = 'button';
+                const face = document.createElement('span');
+                face.className = 'tile-face';
+                face.setAttribute('aria-hidden', 'true');
+                face.style.backgroundPosition = `${col * 50}% ${row * 50}%`;
+                tile.append(face);
+                tile.addEventListener('click', () => {
+                    if (won) return;
+                    turns[index] += 1;
+                    updateTile(index);
+                    updateStatus();
+                });
+                grid.append(tile);
+                tiles.push(tile);
+            }
+
+            function shuffle() {
+                grid.classList.add('is-shuffling');
+                const randomBytes = new Uint8Array(9);
+                crypto.getRandomValues(randomBytes);
+                for (let index = 0; index < 9; index++) {
+                    turns[index] = randomBytes[index] % 4;
+                }
+                if (turns.every(turn => turn === 0)) turns[0] = 1;
+                turns.forEach((_, index) => updateTile(index));
+                won = false;
+                status.textContent = `${turns.filter(turn => turn === 0).length} of 9 tiles aligned`;
+                grid.offsetWidth;
+                grid.classList.remove('is-shuffling');
+            }
+
+            document.querySelector('#shuffle-button').addEventListener('click', shuffle);
+            shuffle();
+        })();
+    </script>
+</body>
+
+</html>

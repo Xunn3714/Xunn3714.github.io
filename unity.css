@@ -1,0 +1,232 @@
+:root {
+    font-family: Arial, sans-serif;
+    color: #183c32;
+    background: #e8ede7;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+button,
+a {
+    font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid #bb7150;
+    outline-offset: 3px;
+}
+
+.app-shell {
+    width: min(100%, 430px);
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #faf9f4;
+    box-shadow: 0 0 40px #17382f14;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 64px;
+    padding: 0 18px;
+    border-bottom: 1px solid #e3e8df;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #183c32;
+    font: 700 16px Georgia, serif;
+    text-decoration: none;
+}
+
+.brand-mark {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: #183c32;
+    color: white;
+    font-size: 17px;
+}
+
+.brand small {
+    display: block;
+    font: 700 9px Arial, sans-serif;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.site-header nav {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.site-header a {
+    color: #183c32;
+}
+
+main {
+    padding: 22px 18px 30px;
+}
+
+.eyebrow {
+    margin: 0 0 7px;
+    color: #a15f41;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+    margin-top: 0;
+}
+
+h1,
+h2 {
+    font-family: Georgia, serif;
+    font-weight: 400;
+}
+
+h1 {
+    margin-bottom: 10px;
+    font-size: clamp(29px, 8vw, 38px);
+    line-height: 1.06;
+}
+
+.intro-copy {
+    margin-bottom: 19px;
+    color: #536c5b;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.puzzle-card {
+    padding: 14px;
+    border: 1px solid #dce5da;
+    border-radius: 17px;
+    background: white;
+    box-shadow: 0 8px 26px #183c320a;
+}
+
+.puzzle-card-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 13px;
+}
+
+.puzzle-card-heading h2 {
+    margin: 0;
+    font-size: 21px;
+}
+
+.puzzle-card-heading span {
+    color: #64776a;
+    font-size: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 4px;
+    border-radius: 10px;
+    background: #183c32;
+}
+
+.tile {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: white;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.tile-face {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-image: url("gompei-goat.png");
+    background-size: 300% 300%;
+    background-repeat: no-repeat;
+    transform: rotate(var(--rotation));
+    transition: transform 220ms ease;
+}
+
+.grid.is-shuffling .tile-face {
+    transition: none;
+}
+
+.tile:active .tile-face {
+    filter: brightness(.93);
+}
+
+.puzzle-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+#tile-status {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.shuffle-button {
+    min-height: 38px;
+    padding: 7px 11px;
+    border: 1px solid #b9cbbb;
+    border-radius: 8px;
+    background: #f2f6ef;
+    color: #183c32;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.hint {
+    margin: 15px 2px 0;
+    color: #64776a;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+@media (max-width: 360px) {
+    main {
+        padding-inline: 12px;
+    }
+
+    .site-header {
+        padding-inline: 12px;
+    }
+}

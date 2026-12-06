@@ -1,0 +1,107 @@
+.puzzle-dialog {
+    box-sizing: border-box;
+    width: min(calc(100% - 32px), 380px);
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    border: 1px solid #d5ddcf;
+    border-radius: 18px;
+    background: #fffaf0;
+    color: #183c32;
+    box-shadow: 0 22px 55px #061c17aa;
+    font-family: Arial, sans-serif;
+}
+
+.puzzle-dialog::backdrop {
+    background: #061c17b8;
+}
+
+.puzzle-dialog [hidden] {
+    display: none !important;
+}
+
+.puzzle-dialog-content {
+    padding: 26px 23px 23px;
+}
+
+.puzzle-dialog-symbol {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 17px;
+    place-items: center;
+    border-radius: 50%;
+    background: #183c32;
+    color: white;
+    font-size: 23px;
+}
+
+.puzzle-dialog-eyebrow {
+    margin: 0 0 7px !important;
+    color: #a15f41 !important;
+    font-size: 11px !important;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.puzzle-dialog h2 {
+    margin: 0 0 11px;
+    color: #183c32;
+    font: 400 29px/1.08 Georgia, serif;
+}
+
+.puzzle-dialog p {
+    margin: 0 0 19px;
+    color: #435e4c;
+    font: 15px/1.5 Arial, sans-serif;
+}
+
+.puzzle-dialog-actions {
+    display: grid;
+    gap: 9px;
+}
+
+.puzzle-dialog-actions a,
+.puzzle-dialog-actions button {
+    box-sizing: border-box;
+    display: grid;
+    min-height: 45px;
+    padding: 10px 13px;
+    place-items: center;
+    border-radius: 9px;
+    font: 700 14px Arial, sans-serif;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.puzzle-dialog-primary {
+    border: 0;
+    background: #183c32;
+    color: white;
+}
+
+.puzzle-dialog-secondary {
+    border: 1px solid #becbbb;
+    background: transparent;
+    color: #183c32;
+}
+
+.puzzle-dialog-actions :focus-visible {
+    outline: 3px solid #bb7150;
+    outline-offset: 3px;
+}
+
+.puzzle-digit-reveal {
+    box-sizing: border-box;
+    display: grid;
+    width: 74px;
+    height: 74px;
+    margin: 15px 0 17px;
+    place-items: center;
+    border: 1px solid #e5a16b;
+    border-radius: 13px;
+    background: #fbefd9;
+    color: #183c32;
+    font: 700 43px Georgia, serif;
+}
