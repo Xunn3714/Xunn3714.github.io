@@ -7,10 +7,10 @@
 	<meta name="theme-color" content="#183c32">
 	<meta name="description" content="Track your discoveries in the Lost Mysteries of WPI campus puzzle trail.">
 	<title>Lost Mysteries of WPI</title>
-	<link rel="stylesheet" href="styles.css?v=7">
+	<link rel="stylesheet" href="styles.css?v=8">
 </head>
 
-<body>
+<body class="home-page">
 	<a class="skip-link" href="#main">Skip to content</a>
 	<div class="app-shell">
 		<header class="site-header">
@@ -36,6 +36,18 @@
 					<div id="progress-fill"></div>
 				</div>
 				<p class="progress-message" id="progress-message" role="status">Log in to see your saved progress.</p>
+				<div class="digits-heading">
+					<h2>Hidden digits gained</h2>
+				</div>
+				<div class="digits" id="digits" aria-label="Five hidden digits">
+					<span class="digit-slot" aria-label="Digit 1 not found">—</span>
+					<span class="digit-slot" aria-label="Digit 2 not found">—</span>
+					<span class="digit-slot" aria-label="Digit 3 not found">—</span>
+					<span class="digit-slot" aria-label="Digit 4 not found">—</span>
+					<span class="digit-slot" aria-label="Digit 5 not found">—</span>
+				</div>
+				<button class="prize-trigger" id="prize-trigger" type="button" aria-haspopup="dialog"
+					aria-controls="prize-dialog" hidden>Gain Your Final Prize!</button>
 			</section>
 
 			<section class="locations" id="locations" aria-labelledby="locations-title">
@@ -56,6 +68,26 @@
 		<footer>Lost Mysteries of WPI <span>·</span> A campus puzzle trail</footer>
 	</div>
 
+	<dialog class="prize-dialog" id="prize-dialog" aria-labelledby="prize-dialog-title">
+		<div class="prize-dialog-content">
+			<span class="prize-eyebrow">All five digits found</span>
+			<h2 id="prize-dialog-title">Gain Your Final Prize!</h2>
+			<p>Go to the Campus Center and find your prize at:</p>
+			<div class="prize-detail">
+				<span>Bank</span>
+				<strong id="prize-bank">[number]</strong>
+			</div>
+			<div class="prize-detail">
+				<span>Your five-digit code</span>
+				<strong class="prize-code" id="prize-code"></strong>
+			</div>
+			<p>Enter this code there to claim your prize.</p>
+			<form method="dialog">
+				<button class="prize-go" type="submit">GO!</button>
+			</form>
+		</div>
+	</dialog>
+
 	<script src="progress.js"></script>
 	<script>
 		const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
@@ -72,12 +104,34 @@
 		];
 		const list = document.querySelector('#location-list');
 		const progressMessage = document.querySelector('#progress-message');
+		const prizeTrigger = document.querySelector('#prize-trigger');
+		const prizeDialog = document.querySelector('#prize-dialog');
 
-		function renderProgress(completedIds) {
+		function renderProgress(completedIds, hiddenDigits = [], bankNumber = null) {
 			const completed = locations.filter(location => completedIds.includes(location.id));
 			document.querySelector('#progress-count').textContent = completed.length;
 			document.querySelector('#progress-fill').style.width = `${completed.length / locations.length * 100}%`;
 			document.querySelector('#progress-track').setAttribute('aria-valuenow', completed.length);
+
+			const revealedDigits = locations.map((location, index) => {
+				const digit = hiddenDigits[index];
+				return completedIds.includes(location.id) && /^[0-9]$/.test(String(digit)) ? String(digit) : null;
+			});
+			document.querySelectorAll('.digit-slot').forEach((slot, index) => {
+				const digit = revealedDigits[index];
+				slot.textContent = digit ?? '—';
+				slot.classList.toggle('revealed', digit !== null);
+				slot.setAttribute('aria-label', digit === null
+					? `Digit ${index + 1} not found`
+					: `Digit ${index + 1} is ${digit}`);
+			});
+
+			const allDigitsFound = completed.length === locations.length && revealedDigits.every(digit => digit !== null);
+			prizeTrigger.hidden = !allDigitsFound;
+			document.querySelector('#prize-code').textContent = allDigitsFound ? revealedDigits.join('') : '';
+			document.querySelector('#prize-bank').textContent = allDigitsFound && /^\d{1,4}$/.test(String(bankNumber))
+				? String(bankNumber) : '[number]';
+			if (!allDigitsFound && prizeDialog.open) prizeDialog.close();
 
 			list.querySelectorAll('.location').forEach(row => {
 				const found = completedIds.includes(row.dataset.locationId);
@@ -85,6 +139,20 @@
 				row.classList.toggle('is-found', found);
 			});
 		}
+
+		function hiddenDigitsFrom(responseData) {
+			const digits = responseData?.hidden_digits ?? responseData?.progress?.hidden_digits;
+			return Array.isArray(digits) && digits.length === locations.length ? digits : [];
+		}
+
+		function bankNumberFrom(responseData) {
+			return responseData?.prize?.bank_number ?? responseData?.bank_number ?? null;
+		}
+
+		prizeTrigger.addEventListener('click', () => prizeDialog.showModal());
+		prizeDialog.addEventListener('close', () => {
+			if (!prizeTrigger.hidden) prizeTrigger.focus();
+		});
 
 		function completedIdsFrom(responseData) {
 			const data = responseData ?? {};
@@ -117,7 +185,13 @@
 			progressMessage.textContent = 'Loading your progress...';
 
 			try {
-				await PendingPuzzleProgress.sync();
+				let syncFailed = false;
+				try {
+					await PendingPuzzleProgress.sync();
+				} catch (error) {
+					console.error('Pending puzzle sync failed:', error);
+					syncFailed = true;
+				}
 				const response = await fetch(`${SUPABASE_URL}/functions/v1/get-player-progress`, {
 					method: 'POST',
 					headers: {
@@ -134,17 +208,20 @@
 					if (completedIds === null) {
 						progressMessage.textContent = 'Account progress is not available yet.';
 					} else {
-						renderProgress(completedIds);
+						renderProgress(completedIds, hiddenDigitsFrom(data), bankNumberFrom(data));
 						const pendingIds = PendingPuzzleProgress.getPendingIds();
 						if (pendingIds.length > 0) {
 							progressMessage.textContent =
 								"Some completed puzzles are waiting to be saved. " +
 								"Please check your connection and refresh the page.";
+						} else if (syncFailed) {
+							progressMessage.textContent = 'Some solved puzzles could not be synced yet.';
 						} else {
 							progressMessage.textContent = "";
 						}
 					}
 				} else {
+					renderProgress([]);
 					progressMessage.textContent = 'Unable to load your saved progress.';
 
 					if (response.status === 401) {
@@ -157,6 +234,7 @@
 				}
 			} catch (error) {
 				console.error('Progress request failed:', error);
+				renderProgress([]);
 				progressMessage.textContent = 'Unable to load your saved progress.';
 			}
 		}

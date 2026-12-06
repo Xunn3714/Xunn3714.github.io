@@ -167,8 +167,12 @@
                 sessionStorage.setItem('player_username', data.player.username);
 
                 const pendingPuzzles = PendingPuzzleProgress.getPendingIds();
-                const syncedPuzzles = await PendingPuzzleProgress.sync();
-
+                let syncedPuzzles = [];
+                try {
+                    syncedPuzzles = await PendingPuzzleProgress.sync();
+                } catch (error) {
+                    console.error('Pending puzzle sync failed:', error);
+                }
                 const pagePuzzleIds = {
                     "innovation.html": "innovation",
                     "fuller.html": "fuller",
