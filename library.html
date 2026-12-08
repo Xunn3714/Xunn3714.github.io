@@ -7,7 +7,8 @@
     <meta name="theme-color" content="#183c32">
     <meta name="description" content="Solve the Gordon Library puzzle in Lost Mysteries of WPI.">
     <title>Gordon Library Shelves — Lost Mysteries of WPI</title>
-    <link rel="stylesheet" href="innovation.css">
+    <link rel="stylesheet" href="library.css">
+    <link rel="stylesheet" href="puzzle-dialog.css">
 </head>
 
 <body>
@@ -25,7 +26,7 @@
             <div class="intro">
                 <p class="eyebrow">Gordon Library · Puzzle</p>
                 <h1>The Hidden Message</h1>
-                <p>Search the Archives to know who was who at the time of WPI's founding! 
+                <p>Search the Archives to know who was who at the time of WPI's founding!
                     When you think you've found the right entry, enter its sticker info below.
                 </p>
             </div>
@@ -42,10 +43,9 @@
         </main>
     </div>
 
+    <script src="progress.js"></script>
     <script>
         (() => {
-            const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
-            const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RFCOzAUH3LHKFFotX_1MIA_-uZ_pZpx';
             const username = sessionStorage.getItem('player_username');
             if (sessionStorage.getItem('player_session') && username) {
                 document.querySelector('#login-link').textContent = username;
@@ -55,54 +55,29 @@
             const answerInput = document.querySelector('#puzzle-answer');
             const status = document.querySelector('#answer-status');
 
-            async function markLibraryComplete(answer) {
-                const token = sessionStorage.getItem('player_session');
-                if (!token) return;
-
-                const response = await fetch(`${SUPABASE_URL}/functions/v1/complete-puzzle`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'apikey': SUPABASE_PUBLISHABLE_KEY,
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        puzzle_id: 'library',
-                        answers: [answer]
-                    })
-                });
-
-                if (response.status === 401) {
-                    sessionStorage.removeItem('player_session');
-                    sessionStorage.removeItem('player_username');
-                    document.querySelector('#login-link').textContent = 'Login';
-                }
-
-                if (!response.ok) {
-                    throw new Error(`Progress save failed: ${response.status}`);
-                }
-            }
-
-            form.addEventListener('submit', async event => {
+            form.addEventListener("submit", async event => {
                 event.preventDefault();
+
                 const answer = answerInput.value.trim();
 
-                if (!answer.includes('E176W64')) {
-                    status.textContent = 'That sticker information is not correct. Keep searching.';
+                if (!answer.includes("E176W64")) {
+                    status.classList.remove("success");
+
+                    status.textContent =
+                        "That sticker information is not correct. Keep searching.";
+
                     answerInput.select();
                     return;
                 }
 
-                status.textContent = 'Puzzle solved! Saving your progress...';
-                try {
-                    await markLibraryComplete(answer);
-                } catch (error) {
-                    console.error('Unable to save library puzzle progress:', error);
-                }
-
-                alert('Puzzle solved');
-                window.location.href = 'index.html';
+                await PendingPuzzleProgress.complete(
+                    "library",
+                    { answers: [answer] },
+                    status,
+                    "success"
+                );
             });
+
         })();
     </script>
 </body>
