@@ -7,7 +7,7 @@
 	<meta name="theme-color" content="#183c32">
 	<meta name="description" content="Track your discoveries in the Lost Mysteries of WPI campus puzzle trail.">
 	<title>Lost Mysteries of WPI</title>
-	<link rel="stylesheet" href="styles.css?v=8">
+	<link rel="stylesheet" href="styles.css?v=9">
 </head>
 
 <body class="home-page">
@@ -48,6 +48,10 @@
 				</div>
 				<button class="prize-trigger" id="prize-trigger" type="button" aria-haspopup="dialog"
 					aria-controls="prize-dialog" hidden>Gain Your Final Prize!</button>
+				<aside class="prize-help" id="prize-help" aria-labelledby="prize-help-title" hidden>
+					<h3 id="prize-help-title">Mailbox empty or won't open?</h3>
+					<p>Go to the Campus Center front desk and show staff your five-digit code to claim a sticker.</p>
+				</aside>
 			</section>
 
 			<section class="locations" id="locations" aria-labelledby="locations-title">
@@ -82,6 +86,7 @@
 				<strong class="prize-code" id="prize-code"></strong>
 			</div>
 			<p>Enter this code there to claim your prize.</p>
+			<p class="prize-dialog-help">If the mailbox is empty or won't open, show your five-digit code to staff at the Campus Center front desk to claim a sticker.</p>
 			<form method="dialog">
 				<button class="prize-go" type="submit">GO!</button>
 			</form>
@@ -105,6 +110,7 @@
 		const list = document.querySelector('#location-list');
 		const progressMessage = document.querySelector('#progress-message');
 		const prizeTrigger = document.querySelector('#prize-trigger');
+		const prizeHelp = document.querySelector('#prize-help');
 		const prizeDialog = document.querySelector('#prize-dialog');
 
 		function renderProgress(completedIds, hiddenDigits = [], bankNumber = null) {
@@ -128,6 +134,7 @@
 
 			const allDigitsFound = completed.length === locations.length && revealedDigits.every(digit => digit !== null);
 			prizeTrigger.hidden = !allDigitsFound;
+			prizeHelp.hidden = !allDigitsFound;
 			document.querySelector('#prize-code').textContent = allDigitsFound ? revealedDigits.join('') : '';
 			document.querySelector('#prize-bank').textContent = allDigitsFound && /^\d{1,4}$/.test(String(bankNumber))
 				? String(bankNumber) : '[number]';

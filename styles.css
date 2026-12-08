@@ -253,6 +253,29 @@ h1 {
     background: #ffdfae;
 }
 
+.prize-help {
+    margin-top: 12px;
+    padding: 13px 15px;
+    border: 2px solid #e5a16b;
+    border-radius: 10px;
+    background: #fbefd9;
+    color: #183c32;
+    font: 14px/1.4 Arial, sans-serif;
+}
+
+.prize-help[hidden] {
+    display: none;
+}
+
+.prize-help h3 {
+    margin: 0 0 5px;
+    font-size: 15px;
+}
+
+.prize-help p {
+    margin: 0;
+}
+
 .prize-dialog {
     width: min(calc(100% - 34px), 390px);
     max-height: calc(100vh - 34px);
@@ -289,6 +312,13 @@ h1 {
 .prize-dialog p {
     margin: 0 0 17px;
     font: 15px/1.5 Arial, sans-serif;
+}
+
+.prize-dialog .prize-dialog-help {
+    padding: 12px;
+    border-radius: 9px;
+    background: #fbefd9;
+    font-weight: bold;
 }
 
 .prize-detail {
