@@ -14,7 +14,7 @@
         <!-- Website Header -->
         <header class="site-header">
             <a class="brand" href="index.html">
-                <span class="brand-symbol">✦</span>
+                <span class="brand-symbol">🐐</span>
                 <span>Lost Mysteries <small>of WPI</small></span>
             </a>
             <a class="header-link" href="index.html">← Back to Home</a>
@@ -72,18 +72,18 @@
         </main>
     </div>
 
-    <script src="progress.js"></script>
     <script>
         // Supabase API configuration
         const SUPABASE_URL = 'https://iqmopypqjrpcxkwfvufh.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RFCOzAUH3LHKFFotX_1MIA_-uZ_pZpx';
         const requestedReturnPage = new URLSearchParams(window.location.search).get('next');
         const returnPage = [
-            'innovation.html',
+            'crossword.html',
+            'puzzleboy.html',
+            'circuits.html',
             'fuller.html',
-            'unity.html',
-            'library.html',
-            'ak.html'
+            'ak.html',
+            'library.html'
         ].includes(requestedReturnPage)
             ? requestedReturnPage
             : 'index.html';
@@ -152,7 +152,7 @@
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_PUBLISHABLE_KEY
                     },
-                    body: JSON.stringify({ username, pin })
+                    body: JSON.stringify({username, pin})
                 });
 
                 const data = await response.json();
@@ -166,38 +166,7 @@
                 sessionStorage.setItem('player_session', data.session.token);
                 sessionStorage.setItem('player_username', data.player.username);
 
-                const pendingPuzzles = PendingPuzzleProgress.getPendingIds();
-                let syncedPuzzles = [];
-                try {
-                    syncedPuzzles = await PendingPuzzleProgress.sync();
-                } catch (error) {
-                    console.error('Pending puzzle sync failed:', error);
-                }
-                const pagePuzzleIds = {
-                    "innovation.html": "innovation",
-                    "fuller.html": "fuller",
-                    "unity.html": "unity",
-                    "library.html": "library",
-                    "ak.html": "ak"
-                };
-
-                const returningPuzzleId = pagePuzzleIds[returnPage];
-
-                if (!sessionStorage.getItem("player_session")) {
-                    loginMessage.textContent =
-                        "Session expired. Please log in again.";
-                    return;
-                }
-
-                if (returningPuzzleId &&
-                    (syncedPuzzles.includes(returningPuzzleId) ||
-                        pendingPuzzles.includes(returningPuzzleId)
-                    )
-                ) {
-                    window.location.href = "index.html";
-                } else {
-                    window.location.href = returnPage;
-                }
+                window.location.href = returnPage;
 
             } catch (error) {
                 console.error('Login request failed:', error);
@@ -224,7 +193,7 @@
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_PUBLISHABLE_KEY
                     },
-                    body: JSON.stringify({ username, pin })
+                    body: JSON.stringify({username, pin})
                 });
 
                 const data = await response.json();

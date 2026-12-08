@@ -3,7 +3,7 @@
     Location: Atwater Kent Laboratories
     Progress ID: ak
 -->
-
+    
 <!doctype html>
 <html lang="en">
 
@@ -13,15 +13,14 @@
     <meta name="theme-color" content="#101329" />
     <meta name="description" content="Rotate circuit tiles to connect power from input to output." />
     <title>Circuits — Lost Mysteries of WPI</title>
-    <link rel="stylesheet" href="ak.css">
-    <link rel="stylesheet" href="puzzle-dialog.css">
+    <link rel="stylesheet" href="circuits.css" />
 </head>
 
 <body class="circuits-page">
     <div class="page">
         <header class="topbar">
             <a class="brand" href="index.html"><span class="brand-mark"
-                    aria-hidden="true">✦</span><span>CIRCUITS</span></a>
+                    aria-hidden="true">🐐</span><span>CIRCUITS</span></a>
             <nav class="top-actions" aria-label="Puzzle navigation">
                 <a class="top-link" id="login-link" href="login.html?next=ak.html">Log in</a>
                 <a class="top-link" href="index.html">← Back to site</a>
@@ -65,8 +64,6 @@
             </p>
         </main>
     </div>
-
-    <script src="progress.js"></script>
     <script>
         (() => {
             const token = sessionStorage.getItem("player_session");
@@ -230,8 +227,8 @@
                 );
                 const outputPowered = Boolean(
                     output &&
-                    powered.has(outputKey) &&
-                    connections(output).includes("E"),
+                        powered.has(outputKey) &&
+                        connections(output).includes("E"),
                 );
                 inputTerminal.classList.add("powered");
                 outputTerminal.classList.toggle("powered", outputPowered);
@@ -293,23 +290,18 @@
                             moves += 1;
                             moveCount.textContent = String(moves);
                             won = checkWin();
-
                             if (won) {
+                                status.textContent = `Circuit restored in ${moves} rotations!`;
                                 status.classList.add("win");
                                 board.classList.add("won");
-
                                 render();
-
-                                PendingPuzzleProgress.complete(
-                                    "ak",
-                                    { rotations: tiles.map(tile => tile.rotation) },
-                                    status,
-                                    "win"
-                                );
-
+                                window.setTimeout(() => {
+                                    if (!won) return;
+                                    alert("Puzzle Solved!");
+                                    window.location.href = "index.html";
+                                }, 1000);
                                 return;
-                            }
-                            else {
+                            } else {
                                 status.textContent =
                                     "Keep routing the current.";
                                 status.classList.remove("win");
